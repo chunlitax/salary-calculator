@@ -64,6 +64,7 @@ function bracketFor(salary, brackets) {
 
 function calculate() {
   const salary = Math.max(0, numericInputValue("salary"));
+  const salaryProration = currentSalaryProration();
   const dependents = Number($("dependents").value);
   const occupationalRate = Math.max(0, Number($("occupationalRate").value) || 0) / 100;
   const laborCoverage = calculateLaborCoverageDays(
@@ -103,8 +104,8 @@ function calculate() {
   const pensionEmployer = Math.round(pensionBase * 0.06);
   const employeeTotal = laborEmployee + healthEmployee;
   const employerContribution = laborEmployer + healthEmployer + pensionEmployer;
-  const takeHome = salary - employeeTotal;
-  const employerTotal = salary + employerContribution;
+  const takeHome = salaryProration.amount - employeeTotal;
+  const employerTotal = salaryProration.amount + employerContribution;
   const dailyWage = salary / 30;
   const leaveCash = Math.round(dailyWage * unusedLeaveDays);
 
@@ -112,6 +113,8 @@ function calculate() {
   updateInsuranceScale(salary, Math.max(laborBase, healthBase));
   $("takeHome").textContent = money(takeHome);
   $("employerTotal").textContent = money(employerTotal);
+  $("takeHomeFormula").textContent = `${salaryProration.label}－勞健保自付`;
+  $("employerTotalFormula").textContent = `${salaryProration.label}＋雇主保費及勞退`;
   $("laborEmployee").textContent = money(laborEmployee);
   $("laborEmployer").textContent = money(laborEmployer);
   $("laborOrdinaryEmployee").textContent = money(laborOrdinaryEmployee);
@@ -175,6 +178,38 @@ function insuranceMarkerLeft(salary, labels) {
   const max = labels.at(-1);
   const normalizedSalary = Math.max(min, Math.min(max, salary || 0));
   return max === min ? 50 : ((normalizedSalary - min) / (max - min)) * 100;
+}
+
+function currentSalaryProration() {
+  return calculateSalaryProration(
+    Math.max(0, numericInputValue("salary")),
+    $("hireDate").value,
+    $("terminationDate").value,
+    $("salaryMonth").value
+  );
+}
+
+// 破月薪資採月薪除以 30，按在職日曆天數估算；不套用勞保的月底補足規則。
+function calculateSalaryProration(salary, hireValue, terminationValue, salaryMonthValue) {
+  const month = parseLocalMonth(salaryMonthValue) || new Date();
+  const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+  const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  const hire = parseLocalDate(hireValue);
+  const termination = parseLocalDate(terminationValue);
+  if ((hire && termination && termination < hire)
+      || (hire && hire > monthEnd) || (termination && termination < monthStart)) {
+    return { amount: 0, days: 0, label: "本月在職 0 天" };
+  }
+  const start = hire && hire > monthStart ? hire : monthStart;
+  const end = termination && termination < monthEnd ? termination : monthEnd;
+  const days = end.getDate() - start.getDate() + 1;
+  const fullMonth = isSameDate(start, monthStart) && isSameDate(end, monthEnd);
+  const amount = fullMonth ? salary : Math.round(salary / 30 * Math.min(days, 30));
+  return {
+    amount,
+    days,
+    label: fullMonth ? "整月薪資" : `在職 ${days} 天薪資 ${money(amount)}`
+  };
 }
 
 function calculateLaborCoverageDays(hireValue, terminationValue, salaryMonthValue) {
@@ -494,9 +529,9 @@ async function downloadResult() {
 
     drawInputSalaryCard(context, 96, 210, 324, 170, salaryText, $("dependentLabel").textContent);
     drawSummaryCard(context, 438, 210, 324, 170, THEME.surface,
-      "員工實領", $("takeHome").textContent, "月薪－勞保自付－健保自付");
+      "員工實領", $("takeHome").textContent, $("takeHomeFormula").textContent);
     drawSummaryCard(context, 780, 210, 324, 170, THEME.text,
-      "雇主每月總成本", $("employerTotal").textContent, "月薪＋雇主負擔勞健保＋勞退");
+      "雇主每月總成本", $("employerTotal").textContent, $("employerTotalFormula").textContent);
 
     context.strokeStyle = THEME.border;
     context.lineWidth = 1;
@@ -641,9 +676,9 @@ function createResultWallpaperCanvas(salaryText, insuranceLabels, insuranceMarke
 
   drawMobileInfoCard(context, 86, 284, 908, 138, "輸入月薪", salaryText, $("dependentLabel").textContent);
   drawMobileSummaryCard(context, 86, 446, 908, 168, THEME.surface,
-    "員工實領", $("takeHome").textContent, "月薪－勞保自付－健保自付");
+    "員工實領", $("takeHome").textContent, $("takeHomeFormula").textContent);
   drawMobileSummaryCard(context, 86, 638, 908, 168, THEME.text,
-    "雇主每月總成本", $("employerTotal").textContent, "月薪＋雇主負擔勞健保＋勞退");
+    "雇主每月總成本", $("employerTotal").textContent, $("employerTotalFormula").textContent);
 
   context.fillStyle = THEME.muted;
   context.font = '800 22px "Noto Sans TC", sans-serif';
@@ -878,7 +913,7 @@ function createPayslipItem(container, name = "", amount = 0, systemKey = "", opt
 }
 
 function initializePayslip() {
-  createPayslipItem($("earningItems"), "基本薪資", numericInputValue("salary"), "salary");
+  createPayslipItem($("earningItems"), "基本薪資", currentSalaryProration().amount, "salary");
   createPayslipItem($("deductionItems"), "勞保費", amountFromText($("laborEmployee").textContent), "labor");
   createPayslipItem($("deductionItems"), "健保費", amountFromText($("healthEmployee").textContent), "health");
   $("payrollMonth").value = $("salaryMonth").value || todayMonthValue();
@@ -886,7 +921,7 @@ function initializePayslip() {
 }
 
 function syncPayslipFromCalculator() {
-  setSystemItemAmount("salary", numericInputValue("salary"));
+  setSystemItemAmount("salary", currentSalaryProration().amount);
   setSystemItemAmount("labor", amountFromText($("laborEmployee").textContent));
   setSystemItemAmount("health", amountFromText($("healthEmployee").textContent));
 }

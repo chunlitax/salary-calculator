@@ -121,12 +121,12 @@
           <article class="summary-card employee">
             <span>員工實領</span>
             <strong id="takeHome">NT$38,375</strong>
-            <small>月薪－勞保自付－健保自付</small>
+            <small id="takeHomeFormula">整月薪資－勞健保自付</small>
           </article>
           <article class="summary-card employer">
             <span>雇主每月總成本</span>
             <strong id="employerTotal">NT$47,855</strong>
-            <small>月薪＋雇主負擔勞健保＋勞退</small>
+            <small id="employerTotalFormula">整月薪資＋雇主保費及勞退</small>
           </article>
         </div>
 
@@ -188,6 +188,7 @@
         </div>
 
         <div class="notes">
+          <p>到職、離職當月未滿整月時，薪資以月薪 ÷ 30 × 在職日曆天數（含到職日與離職日，最多 30 天）估算；整月在職給付完整月薪，實際計薪方式依勞雇約定。</p>
           <p>職災保險依行業別費率由雇主負擔；可依勞保局職災保險費率表調整。</p>
           <p>本工具未納入薪資所得扣繳試算；是否扣繳及扣繳金額，請依實際情況確認相關稅務規定。</p>
           <p>勞保到職月、離職月依薪資月份之投保日數估算；每月最多以 30 天計。</p>
@@ -379,6 +380,6 @@
     <small>本工具僅供快速估算，不構成會計、稅務或法律建議。未經授權請勿重製、改作或移除品牌標示。</small>
   </footer>
   <div class="toast" id="toast" role="status">試算圖已下載</div>
-  <script src="app.js?v=20260803-warm-theme"></script>
+  <script src="app.js?v=20261014-partial-salary"></script>
 </body>
 </html>
