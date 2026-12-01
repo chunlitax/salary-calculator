@@ -1003,3 +1003,25 @@ footer small {
   .result-shell { width: 100%; margin: 0; }
   .result-card { box-shadow: none; border: 0; }
 }
+
+/* Keep the existing warm palette and put the role switch with the salary controls. */
+[hidden] { display: none !important; }
+.role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; border-radius: 13px; padding: 4px; background: var(--color-surface-light); border: 1px solid var(--line); }
+.role-tabs button { font: inherit; font-weight: 700; min-height: 42px; border: 0; border-radius: 9px; color: var(--green); background: transparent; cursor: pointer; }
+.role-tabs button[aria-selected="true"] { color: #fff; background: var(--green); }
+.role-tabs button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.role-inputs { display: grid; gap: 20px; }
+.role-help { margin: 0; color: var(--muted); line-height: 1.65; font-size: 14px; }
+.owner-output { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 16px 0; }
+@media (max-width: 650px) {
+  .owner-output, .owner-fields { grid-template-columns: 1fr; }
+}
+.owner-bill { margin: 12px 0; }
+.owner-fields input[type="number"] { padding: 0 12px; }
+.owner-fields select { font-size: 15px; padding: 0 6px; }
+.owner-intro { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+.owner-help-button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 9px; background: var(--color-surface-light); color: var(--green); font: inherit; font-size: 13px; font-weight: 700; padding: 7px 10px; min-height: 36px; cursor: pointer; }
+.owner-help-button:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+.owner-help { border: 1px solid var(--line); border-radius: 12px; background: var(--color-surface-light); padding: 12px 14px; color: var(--ink); font-size: 13px; line-height: 1.7; }
+.owner-help p { margin: 0 0 9px; }
+.owner-help p:last-child { margin: 0; }

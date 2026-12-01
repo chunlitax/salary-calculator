@@ -1,9 +1,3 @@
-const MINIMUM_WAGE = 29500;
-const LABOR_ORDINARY_RATE = 0.115;
-const EMPLOYMENT_RATE = 0.01;
-const LABOR_RATE = LABOR_ORDINARY_RATE + EMPLOYMENT_RATE;
-const HEALTH_RATE = 0.0517;
-const EMPLOYER_AVG_DEPENDENTS = 0.56;
 const OFFICE_NAME = "群利稅務記帳士事務所";
 const TOOL_NAME = "薪資小幫手";
 const COPYRIGHT_TEXT = "© 2026 群利稅務記帳士事務所。未經授權請勿重製、改作或移除品牌標示。";
@@ -22,28 +16,98 @@ const THEME = {
   white: "#ffffff"
 };
 
-const laborBrackets = [
-  29500, 30300, 31800, 33300, 34800, 36300,
-  38200, 40100, 42000, 43900, 45800
+// Applies to full-time, monthly paid employees enrolled in both labor and employment insurance.
+const commonLaborBrackets = [31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800];
+const additionalOccupationalBrackets = [48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800];
+const laborBrackets115 = [29500, 30300, ...commonLaborBrackets];
+const laborBrackets116 = [30900, ...commonLaborBrackets];
+
+const pensionBracketsAboveLaborCap = [
+  ...additionalOccupationalBrackets,
+  76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600,
+  110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000
 ];
 
-const healthBrackets = [
-  29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000,
-  43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800,
-  66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600,
-  101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100,
-  142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000,
-  189500, 197000, 204500, 212000, 219500, 228200, 236900, 245600,
-  254300, 263000, 272000, 281000, 290000, 299000, 313000
-];
+const payrollRules = {
+  2021: {
+    monthlyMinimum: 24000, hourlyMinimum: 160,
+    ordinaryRatePermille: 105, employmentRatePermille: 10,
+    laborBrackets: [24000, 25200, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    occupationalBrackets: [24000, 25200, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    health: {rate: 0.0517, averageDependents: 0.58, brackets: [24000, 25200, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000]},
+    pensionRate: 0.06, pensionBrackets: [24000, 25200, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000]
+  },
+  2022: {
+    monthlyMinimum: 25250, hourlyMinimum: 168,
+    ordinaryRatePermille: 105, employmentRatePermille: 10,
+    laborBrackets: [25250, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    occupationalBrackets: [25250, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800],
+    health: {rate: 0.0517, averageDependents: 0.58, brackets: [25250, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000]},
+    pensionRate: 0.06, pensionBrackets: [25250, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000]
+  },
+  2023: {
+    monthlyMinimum: 26400, hourlyMinimum: 176,
+    ordinaryRatePermille: 110, employmentRatePermille: 10,
+    laborBrackets: [26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    occupationalBrackets: [26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800],
+    health: {rate: 0.0517, averageDependents: 0.57, brackets: [26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500]},
+    pensionRate: 0.06, pensionBrackets: [26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000]
+  },
+  2024: {
+    monthlyMinimum: 27470, hourlyMinimum: 183,
+    ordinaryRatePermille: 110, employmentRatePermille: 10,
+    laborBrackets: [27470, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    occupationalBrackets: [27470, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800],
+    health: {rate: 0.0517, averageDependents: 0.56, brackets: [27470, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500]},
+    pensionRate: 0.06, pensionBrackets: [27470, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000]
+  },
+  2025: {
+    monthlyMinimum: 28590, hourlyMinimum: 190,
+    ordinaryRatePermille: 115, employmentRatePermille: 10,
+    laborBrackets: [28590, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800],
+    occupationalBrackets: [28590, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800],
+    health: {rate: 0.0517, averageDependents: 0.56, brackets: [28590, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500, 228200, 236900, 245600, 254300, 263000, 273000, 283000, 293000, 303000, 313000]},
+    pensionRate: 0.06, pensionBrackets: [28590, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000]
+  },
 
-const pensionBrackets = [
-  29500, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000,
-  43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800,
-  66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600,
-  101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100,
-  142500, 147900, 150000
-];
+  2026: {
+    monthlyMinimum: 29500,
+    hourlyMinimum: 196,
+    ordinaryRatePermille: 115,
+    employmentRatePermille: 10,
+    laborBrackets: laborBrackets115,
+    occupationalBrackets: [...laborBrackets115, ...additionalOccupationalBrackets],
+    health: {
+      rate: 0.0517,
+      averageDependents: 0.56,
+      brackets: [
+        ...laborBrackets115, ...pensionBracketsAboveLaborCap,
+        156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500,
+        212000, 219500, 228200, 236900, 245600, 254300, 263000, 273000,
+        283000, 293000, 303000, 313000
+      ]
+    },
+    pensionRate: 0.06,
+    pensionBrackets: [...laborBrackets115, ...pensionBracketsAboveLaborCap]
+  },
+  2027: {
+    monthlyMinimum: 30900,
+    hourlyMinimum: 205,
+    ordinaryRatePermille: 120,
+    employmentRatePermille: 10,
+    laborBrackets: laborBrackets116,
+    occupationalBrackets: [...laborBrackets116, ...additionalOccupationalBrackets],
+    // 2026-12-01: the NHIA's official bracket and contribution tables only list 2026.
+    health: null,
+    pensionRate: 0.06,
+    pensionBrackets: [...laborBrackets116, ...pensionBracketsAboveLaborCap]
+  }
+};
+const firstSupportedMonth = "2021-01";
+const lastSupportedMonth = "2027-12";
+// Two 2022 reforms took effect midyear; select each independently.
+const healthJuly2022 = {rate: 0.0517, averageDependents: 0.58, brackets: [25250, 26400, 27600, 28800, 30300, 31800, 33300, 34800, 36300, 38200, 40100, 42000, 43900, 45800, 48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800, 76500, 80200, 83900, 87600, 92100, 96600, 101100, 105600, 110100, 115500, 120900, 126300, 131700, 137100, 142500, 147900, 150000, 156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500, 212000, 219500]};
+const pendingHealthText = "116 年健保分級表及分擔金額表待公告";
 
 const $ = (id) => document.getElementById(id);
 const money = (value) => `NT$${Math.max(0, Math.round(value)).toLocaleString("zh-TW")}`;
@@ -57,78 +121,194 @@ function formatNumberInput(input) {
   input.value = digits ? Number(digits).toLocaleString("zh-TW") : "";
 }
 
+function rulesForMonth(monthValue) {
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthValue)) return null;
+  if (monthValue < firstSupportedMonth || monthValue > lastSupportedMonth) return null;
+  const rules = payrollRules[Number(monthValue.slice(0, 4))];
+  if (monthValue.slice(0, 4) !== "2022") return rules;
+  return {
+    ...rules,
+    occupationalBrackets: monthValue < "2022-05" ? rules.laborBrackets : rules.occupationalBrackets,
+    health: monthValue < "2022-07" ? rules.health : healthJuly2022
+  };
+}
+
 function bracketFor(salary, brackets) {
-  const normalized = Math.max(MINIMUM_WAGE, salary || 0);
-  return brackets.find((amount) => normalized <= amount) ?? brackets.at(-1);
+  return brackets.find((amount) => salary <= amount) ?? brackets.at(-1);
+}
+
+function calculateContributions(rules, salary, laborDays, healthCovered, dependents, occupationalRate) {
+  const laborBase = bracketFor(salary, rules.laborBrackets);
+  const occupationalBase = bracketFor(salary, rules.occupationalBrackets);
+  const healthBase = rules.health ? bracketFor(salary, rules.health.brackets) : null;
+  const pensionBase = bracketFor(salary, rules.pensionBrackets);
+
+  // Compute and round ordinary and employment insurance separately. Integer rate units
+  // keep exact half-dollar results from rounding down due to floating-point error.
+  const laborPremium = (ratePermille, shareTenths) =>
+    Math.round(laborBase * ratePermille * shareTenths * laborDays / 300000);
+  const laborOrdinaryEmployee = laborPremium(rules.ordinaryRatePermille, 2);
+  const laborOrdinaryEmployer = laborPremium(rules.ordinaryRatePermille, 7);
+  const employmentEmployee = laborPremium(rules.employmentRatePermille, 2);
+  const employmentEmployer = laborPremium(rules.employmentRatePermille, 7);
+  const occupationalEmployer = Math.round(occupationalBase * occupationalRate * laborDays / 30);
+
+  let healthEmployee = 0;
+  let healthEmployer = 0;
+  if (healthCovered) {
+    healthEmployee = rules.health
+      ? Math.round(healthBase * rules.health.rate * 0.3) * (1 + dependents)
+      : null;
+    healthEmployer = rules.health
+      ? Math.round(healthBase * rules.health.rate * 0.6 * (1 + rules.health.averageDependents))
+      : null;
+  }
+
+  return {
+    laborBase, occupationalBase, healthBase, pensionBase,
+    laborOrdinaryEmployee, laborOrdinaryEmployer, employmentEmployee, employmentEmployer, occupationalEmployer,
+    laborEmployee: laborOrdinaryEmployee + employmentEmployee,
+    laborEmployer: laborOrdinaryEmployer + employmentEmployer + occupationalEmployer,
+    healthEmployee, healthEmployer,
+    pensionEmployer: Math.round(pensionBase * rules.pensionRate * laborDays / 30)
+  };
+}
+
+const ownerFirstPrintedBracket = {
+  2021: 30300, 2022: 31800, 2023: 33300, 2024: 33300, 2025: 34800, 2026: 36300
+};
+
+function ownerHealthBrackets(month, rules) {
+  if (!rules?.health) return [];
+  const first = ownerFirstPrintedBracket[Number(month.slice(0, 4))];
+  return rules.health.brackets.filter(amount => amount >= first);
+}
+
+function calculateOwnerContributions(month, healthBase, dependents, laborBase, laborDays) {
+  const rules = rulesForMonth(month);
+  const canShowHealth = rules && ownerHealthBrackets(month, rules).includes(healthBase) &&
+    Number.isInteger(dependents) && dependents >= 0 && dependents <= 3;
+  const canShowLabor = rules && rules.laborBrackets.includes(laborBase) &&
+    Number.isInteger(laborDays) && laborDays >= 1 && laborDays <= 30;
+  const ordinaryShare = share =>
+    Math.round(laborBase * rules.ordinaryRatePermille * share * laborDays / 300000);
+  return {
+    healthPersonal: canShowHealth ? Math.round(healthBase * 517 / 10000) * (1 + dependents) : null,
+    laborPersonal: canShowLabor ? ordinaryShare(2) : null,
+    laborUnit: canShowLabor ? ordinaryShare(7) : null
+  };
+}
+
+function syncOwnerBracketSelect(id, brackets, prompt, allowNone = false) {
+  const select = $(id);
+  const key = brackets.join(",") + "|" + prompt;
+  if (select.dataset.brackets === key) return;
+  const previous = select.value;
+  const options = [new Option(prompt, "")];
+  if (allowNone && brackets.length) options.push(new Option("不計入勞保", "none"));
+  options.push(...brackets.map(amount => new Option(money(amount), String(amount))));
+  select.replaceChildren(...options);
+  select.value = (allowNone && previous === "none" && brackets.length) ||
+    brackets.includes(Number(previous)) ? previous : "";
+  select.disabled = brackets.length === 0;
+  select.dataset.brackets = key;
+}
+
+function updateOwnerPanel() {
+  const month = $("salaryMonth").value;
+  const rules = rulesForMonth(month);
+  $("ownerMonth").value = month;
+  syncOwnerBracketSelect("ownerHealthBase", ownerHealthBrackets(month, rules),
+    rules && !rules.health ? "健保級距待公告" : "請選擇健保級距");
+  syncOwnerBracketSelect("ownerLaborBase", rules?.laborBrackets || [], "請選擇勞保級距", true);
+
+  const laborSelection = $("ownerLaborBase").value;
+  const noLabor = laborSelection === "none";
+  const healthBase = Number($("ownerHealthBase").value);
+  const laborBase = Number(laborSelection);
+  const days = Number($("ownerLaborDays").value);
+  $("ownerDaysRow").hidden = !laborBase;
+  const r = calculateOwnerContributions(month, healthBase, Number($("ownerDependents").value), laborBase, days);
+  $("ownerHealthPersonal").textContent = r.healthPersonal == null ? "—" : money(r.healthPersonal);
+  $("ownerLaborPersonal").textContent = r.laborPersonal == null ? "—" : money(r.laborPersonal);
+  $("ownerLaborUnit").textContent = r.laborUnit == null ? "—" : money(r.laborUnit);
+  $("ownerHealthTier").textContent = healthBase ? `第 ${rules.health.brackets.indexOf(healthBase)+1} 級・${money(healthBase)}` : "投保級距 —";
+  $("ownerLaborTier").textContent = noLabor ? "不計入勞保" :
+    laborBase ? `第 ${rules.laborBrackets.indexOf(laborBase)+1} 級・${money(laborBase)}` : "投保級距 —";
+  $("ownerBillLabel").textContent = noLabor ? "負責人健保應繳（未計入勞保）" : "負責人健保＋勞保應繳（本人＋投保單位）";
+  const sum = r.healthPersonal == null || (!noLabor && r.laborPersonal == null) ? null
+    : r.healthPersonal + (r.laborPersonal ?? 0) + (r.laborUnit ?? 0);
+  $("ownerBill").textContent = sum == null ? "—" : money(sum);
+  $("ownerStatus").textContent = !rules ? "此月份不在已收錄範圍。"
+    : !rules.health ? "116 年健保表待公告；已公告的勞保仍可試算。"
+    : laborBase && r.laborPersonal == null ? "勞保投保日數請填 1 至 30 的整數。"
+    : !healthBase || !laborSelection ? "請選擇投保級距。如只試算健保，勞保請選「不計入勞保」。" : "";
+}
+
+function selectCalculatorRole(owner) {
+  for (const [id, selected] of [["employeeTab", !owner], ["ownerTab", owner]]) {
+    $(id).setAttribute("aria-selected", String(selected));
+    $(id).tabIndex = selected ? 0 : -1;
+  }
+  for (const id of ["employeeInputs","employeeResults","employeeLeave","payslipSection"]) $(id).hidden = owner;
+  for (const id of ["ownerInputs","ownerResults"]) $(id).hidden = !owner;
+  updateOwnerPanel();
 }
 
 function calculate() {
   const salary = Math.max(0, numericInputValue("salary"));
+  const month = $("salaryMonth").value;
+  const rules = rulesForMonth(month);
   const salaryProration = currentSalaryProration();
   const dependents = Number($("dependents").value);
   const occupationalRate = Math.max(0, Number($("occupationalRate").value) || 0) / 100;
-  const laborCoverage = calculateLaborCoverageDays(
-    $("hireDate").value,
-    $("terminationDate").value,
-    $("salaryMonth").value
-  );
+  const hire = $("hireDate").value;
+  const termination = $("terminationDate").value;
+  const laborCoverage = calculateLaborCoverageDays(hire, termination, month);
+  const healthCoverage = calculateHealthCoverage(hire, termination, month, dependents);
   const leave = calculateAnnualLeave(
-    $("hireDate").value,
-    monthEndDateValue($("salaryMonth").value),
+    hire, monthEndDateValue(month),
     Math.max(0, Number($("usedLeaveDays").value) || 0),
     $("leaveSystem").value
   );
   const unusedLeaveDays = leave.remaining;
-  const laborBase = bracketFor(salary, laborBrackets);
-  const healthBase = bracketFor(salary, healthBrackets);
-  const pensionBase = bracketFor(salary, pensionBrackets);
-  const healthCoverage = calculateHealthCoverage(
-    $("hireDate").value,
-    $("terminationDate").value,
-    $("salaryMonth").value
-  );
-
-  const laborOrdinaryEmployee = Math.round(laborBase * LABOR_ORDINARY_RATE * 0.2 * laborCoverage.ratio);
-  const laborOrdinaryEmployer = Math.round(laborBase * LABOR_ORDINARY_RATE * 0.7 * laborCoverage.ratio);
-  const employmentEmployee = Math.round(laborBase * EMPLOYMENT_RATE * 0.2 * laborCoverage.ratio);
-  const employmentEmployer = Math.round(laborBase * EMPLOYMENT_RATE * 0.7 * laborCoverage.ratio);
-  const occupationalEmployer = Math.round(laborBase * occupationalRate * laborCoverage.ratio);
-  const laborEmployee = laborOrdinaryEmployee + employmentEmployee;
-  const laborEmployer = laborOrdinaryEmployer + employmentEmployer + occupationalEmployer;
-  const healthEmployee = healthCoverage.covered
-    ? Math.round(healthBase * HEALTH_RATE * 0.3 * (1 + dependents))
-    : 0;
-  const healthEmployer = healthCoverage.covered
-    ? Math.round(healthBase * HEALTH_RATE * 0.6 * (1 + EMPLOYER_AVG_DEPENDENTS))
-    : 0;
-  const pensionEmployer = Math.round(pensionBase * 0.06);
-  const employeeTotal = laborEmployee + healthEmployee;
-  const employerContribution = laborEmployer + healthEmployer + pensionEmployer;
-  const takeHome = salaryProration.amount - employeeTotal;
-  const employerTotal = salaryProration.amount + employerContribution;
+  const contributions = rules
+    ? calculateContributions(rules, salary, laborCoverage.days, healthCoverage.covered, dependents, occupationalRate)
+    : {};
+  const { laborBase, healthBase, laborEmployee, laborEmployer, healthEmployee, healthEmployer, pensionEmployer } = contributions;
+  const hasTotals = Boolean(rules) && healthEmployee !== null;
+  const employeeTotal = hasTotals ? laborEmployee + healthEmployee : null;
+  const employerContribution = hasTotals ? laborEmployer + healthEmployer + pensionEmployer : null;
   const dailyWage = salary / 30;
   const leaveCash = Math.round(dailyWage * unusedLeaveDays);
+  const displayMoney = (value) => value == null ? "—" : money(value);
 
-  updateMinimumWageHint(salary);
-  updateInsuranceScale(salary, Math.max(laborBase, healthBase));
-  $("takeHome").textContent = money(takeHome);
-  $("employerTotal").textContent = money(employerTotal);
-  $("takeHomeFormula").textContent = `${salaryProration.label}－勞健保自付`;
-  $("employerTotalFormula").textContent = `${salaryProration.label}＋雇主保費及勞退`;
-  $("laborEmployee").textContent = money(laborEmployee);
-  $("laborEmployer").textContent = money(laborEmployer);
-  $("laborOrdinaryEmployee").textContent = money(laborOrdinaryEmployee);
-  $("laborOrdinaryEmployer").textContent = money(laborOrdinaryEmployer);
-  $("employmentEmployee").textContent = money(employmentEmployee);
-  $("employmentEmployer").textContent = money(employmentEmployer);
-  $("occupationalEmployer").textContent = money(occupationalEmployer);
-  $("healthEmployee").textContent = money(healthEmployee);
-  $("healthEmployer").textContent = money(healthEmployer);
-  $("pensionEmployer").textContent = money(pensionEmployer);
-  $("employeeContributionTotal").textContent = money(employeeTotal);
-  $("employerContributionTotal").textContent = money(employerContribution);
-  $("laborDaysLabel").textContent = laborCoverage.label;
-  $("dependentLabel").textContent = healthCoverage.label;
+  updateMinimumWageHint(salary, month, rules);
+  $("insuranceBadge").hidden = !rules;
+  if (rules) {
+    const brackets = rules.health?.brackets ?? rules.laborBrackets;
+    $("insuranceScaleTitle").textContent = rules.health ? "投保級距" : "勞保投保級距";
+    updateInsuranceScale(salary, healthBase ?? laborBase, brackets);
+  }
+  $("downloadButton").disabled = !rules;
+  $("takeHome").textContent = displayMoney(hasTotals ? salaryProration.amount - employeeTotal : null);
+  $("employerTotal").textContent = displayMoney(hasTotals ? salaryProration.amount + employerContribution : null);
+  $("takeHomeFormula").textContent = hasTotals ? `${salaryProration.label}－勞健保自付` : $("rulesStatus").textContent;
+  $("employerTotalFormula").textContent = hasTotals ? `${salaryProration.label}＋雇主保費及勞退` : $("rulesStatus").textContent;
+  for (const id of [
+    "laborEmployee", "laborEmployer", "laborOrdinaryEmployee", "laborOrdinaryEmployer",
+    "employmentEmployee", "employmentEmployer", "occupationalEmployer",
+    "healthEmployee", "healthEmployer", "pensionEmployer"
+  ]) {
+    $(id).textContent = displayMoney(contributions[id]);
+  }
+  $("employeeContributionTotal").textContent = displayMoney(employeeTotal);
+  $("employerContributionTotal").textContent = displayMoney(employerContribution);
+  $("laborDaysLabel").textContent = rules ? laborCoverage.label : "—";
+  $("dependentLabel").textContent = rules
+    ? `${healthCoverage.label}${rules.health ? "" : "｜116 年健保資料待公告"}`
+    : "—";
+  $("pensionDaysLabel").textContent = rules ? `雇主提繳 6%｜${laborCoverage.days} 天` : "—";
   $("dailyWage").textContent = money(dailyWage);
   $("leaveDaysLabel").textContent = unusedLeaveDays.toLocaleString("zh-TW");
   $("leaveCash").textContent = money(leaveCash);
@@ -137,21 +317,31 @@ function calculate() {
   $("entitledLeaveDays").textContent = formatDays(leave.entitled);
   $("usedLeaveResult").textContent = formatDays(leave.used);
   $("remainingLeaveDays").textContent = formatDays(leave.remaining);
-  syncPayslipFromCalculator();
+  syncPayslipFromCalculator(rules ? salaryProration.amount : null, laborEmployee, healthEmployee);
   updatePayslip();
+  updateOwnerPanel();
 }
 
-function updateMinimumWageHint(salary) {
+function updateMinimumWageHint(salary, month, rules) {
   const hint = $("minimumHint");
-  const belowMinimumWage = salary > 0 && salary < MINIMUM_WAGE;
-  hint.classList.toggle("warning", belowMinimumWage);
-  hint.textContent = belowMinimumWage
-    ? "低於 2026 年最低工資 NT$29,500"
-    : "2026 年最低工資 NT$29,500｜勞保投保級距上限 NT$45,800";
+  const year = Number(month.slice(0, 4)) - 1911;
+  const belowMinimum = Boolean(rules) && salary > 0 && salary < rules.monthlyMinimum;
+  hint.classList.toggle("warning", belowMinimum);
+  $("rulesYear").textContent = rules ? `${year} 年 ${Number(month.slice(5))} 月適用參數` : "選擇薪資月份";
+  $("monthlyRates").textContent = rules
+    ? `勞保普通事故 ${rules.ordinaryRatePermille / 10}%｜就保 ${rules.employmentRatePermille / 10}%｜健保 ${rules.health ? (rules.health.rate * 100).toFixed(2) + "%" : "待公告"}`
+    : "查詢範圍：2021 年 1 月至 2027 年 12 月";
+  $("rulesStatus").textContent = !rules
+    ? "此月份不在已收錄範圍，未套用其他月份的金額"
+    : rules.health ? "" : pendingHealthText;
+  $("rulesStatus").hidden = Boolean(rules?.health);
+  hint.textContent = rules
+    ? `${belowMinimum ? "低於" : ""}${year} 年最低工資：月薪 ${money(rules.monthlyMinimum)}｜時薪 ${money(rules.hourlyMinimum)}`
+    : "請選擇民國 110 年至 116 年的薪資月份";
 }
 
-function updateInsuranceScale(salary, insuredBase) {
-  const labels = insuranceScaleLabels(insuredBase);
+function updateInsuranceScale(salary, insuredBase, brackets) {
+  const labels = insuranceScaleLabels(insuredBase, brackets);
   const markerLeft = insuranceMarkerLeft(salary, labels);
 
   $("salaryMarker").style.setProperty("--marker-left", `${markerLeft}%`);
@@ -164,13 +354,13 @@ function updateInsuranceScale(salary, insuredBase) {
   );
 }
 
-function insuranceScaleLabels(insuredBase) {
-  const index = Math.max(0, healthBrackets.indexOf(insuredBase));
+function insuranceScaleLabels(insuredBase, brackets) {
+  const index = Math.max(0, brackets.indexOf(insuredBase));
   const count = 5;
   const half = Math.floor(count / 2);
   let start = Math.max(0, index - half);
-  start = Math.min(start, Math.max(0, healthBrackets.length - count));
-  return healthBrackets.slice(start, start + count);
+  start = Math.min(start, Math.max(0, brackets.length - count));
+  return brackets.slice(start, start + count);
 }
 
 function insuranceMarkerLeft(salary, labels) {
@@ -258,15 +448,15 @@ function calculateLaborCoverageDays(hireValue, terminationValue, salaryMonthValu
   };
 }
 
-function calculateHealthCoverage(hireValue, terminationValue, salaryMonthValue) {
+function calculateHealthCoverage(hireValue, terminationValue, salaryMonthValue, dependents) {
   const salaryMonth = parseLocalMonth(salaryMonthValue) || new Date();
   const monthEnd = new Date(salaryMonth.getFullYear(), salaryMonth.getMonth() + 1, 0);
   const hire = parseLocalDate(hireValue);
   const termination = parseLocalDate(terminationValue);
-  const dependents = Number($("dependents").value);
   const dependentText = dependents === 0 ? "本人" : `本人＋${dependents} 位眷屬`;
 
-  const covered = (!hire || hire <= monthEnd) && (!termination || termination >= monthEnd);
+  const covered = !(hire && termination && termination < hire)
+    && (!hire || hire <= monthEnd) && (!termination || termination >= monthEnd);
 
   return {
     covered,
@@ -459,15 +649,14 @@ function formatShortDate(date) {
 }
 
 function reset() {
-  $("salary").value = "29,500";
+  setDefaultSalaryMonth();
   $("dependents").value = "0";
   $("occupationalRate").value = "0.16";
-  $("salaryMonth").value = todayMonthValue();
   $("hireDate").value = "";
   $("terminationDate").value = "";
   $("usedLeaveDays").value = "0";
   $("leaveSystem").value = "anniversary";
-  calculate();
+  handleSalaryMonthChange();
   $("salary").focus();
 }
 
@@ -491,11 +680,10 @@ async function downloadResult() {
 
     const salaryAmount = numericInputValue("salary");
     const salaryText = money(salaryAmount);
-    const insuredBase = Math.max(
-      bracketFor(salaryAmount, laborBrackets),
-      bracketFor(salaryAmount, healthBrackets)
-    );
-    const insuranceLabels = insuranceScaleLabels(insuredBase);
+    const rules = rulesForMonth($("salaryMonth").value);
+    if (!rules) return;
+    const brackets = rules.health?.brackets ?? rules.laborBrackets;
+    const insuranceLabels = insuranceScaleLabels(bracketFor(salaryAmount, brackets), brackets);
     const insuranceMarker = insuranceMarkerLeft(salaryAmount, insuranceLabels);
     const laborDetailRows = [
       ["勞保普通事故", $("laborOrdinaryEmployee").textContent, $("laborOrdinaryEmployer").textContent],
@@ -609,7 +797,7 @@ async function downloadResult() {
     console.error(error);
     showToast("下載失敗，請再試一次");
   } finally {
-    button.disabled = false;
+    button.disabled = !rulesForMonth($("salaryMonth").value);
   }
 }
 
@@ -670,7 +858,7 @@ function createResultWallpaperCanvas(salaryText, insuranceLabels, insuranceMarke
   context.fillText("勞健保試算", 86, 190);
   context.fillStyle = THEME.muted;
   context.font = '700 22px "Noto Sans TC", sans-serif';
-  context.fillText(TOOL_NAME, 86, 230);
+  context.fillText(`${TOOL_NAME}｜${formatMonth($("salaryMonth").value)}`, 86, 230);
 
   drawInsuranceScale(context, 586, 116, 390, insuranceLabels, insuranceMarker);
 
@@ -701,7 +889,7 @@ function createResultWallpaperCanvas(salaryText, insuranceLabels, insuranceMarke
   context.fillStyle = THEME.muted;
   context.font = '500 18px "Noto Sans TC", sans-serif';
   context.fillText("本工具未納入薪資所得扣繳試算；是否扣繳及扣繳金額，請依相關稅務規定辦理。", 112, y + 196);
-  context.fillText("職災保險依輸入費率估算；試算未含工資墊償基金及補充保費。", 112, y + 228);
+  context.fillText($("rulesStatus").textContent || "職災保險依輸入費率估算；試算未含工資墊償基金及補充保費。", 112, y + 228);
   context.fillText(COPYRIGHT_TEXT, 112, y + 260);
 
   return canvas;
@@ -916,21 +1104,20 @@ function initializePayslip() {
   createPayslipItem($("earningItems"), "基本薪資", currentSalaryProration().amount, "salary");
   createPayslipItem($("deductionItems"), "勞保費", amountFromText($("laborEmployee").textContent), "labor");
   createPayslipItem($("deductionItems"), "健保費", amountFromText($("healthEmployee").textContent), "health");
-  $("payrollMonth").value = $("salaryMonth").value || todayMonthValue();
   $("payDate").value = todayValue();
 }
 
-function syncPayslipFromCalculator() {
-  setSystemItemAmount("salary", currentSalaryProration().amount);
-  setSystemItemAmount("labor", amountFromText($("laborEmployee").textContent));
-  setSystemItemAmount("health", amountFromText($("healthEmployee").textContent));
+function syncPayslipFromCalculator(salary, labor, health) {
+  setSystemItemAmount("salary", salary);
+  setSystemItemAmount("labor", labor);
+  setSystemItemAmount("health", health);
 }
 
 function setSystemItemAmount(key, amount) {
   const row = document.querySelector(`[data-system="${key}"]`);
   if (row?.dataset.manual === "true") return;
   const input = row?.querySelector(".item-amount");
-  if (input) input.value = Math.max(0, Math.round(amount));
+  if (input) input.value = amount == null ? "" : Math.max(0, Math.round(amount));
 }
 
 function amountFromText(text) {
@@ -939,6 +1126,7 @@ function amountFromText(text) {
 
 function readPayslipItems(containerId) {
   return [...$(containerId).querySelectorAll(".custom-item")]
+    .filter((row) => !row.dataset.system || row.querySelector(".item-amount").value !== "")
     .map((row) => ({
       name: row.querySelector(".item-name").value.trim(),
       amount: Math.max(0, Number(row.querySelector(".item-amount").value) || 0)
@@ -952,7 +1140,7 @@ function serializePayslipItems(containerId) {
       name: row.querySelector(".item-name").value.trim(),
       amount: Math.max(0, Number(row.querySelector(".item-amount").value) || 0),
       systemKey: row.dataset.system || "",
-      manual: row.dataset.manual === "true"
+      manual: row.dataset.manual === "true" && row.querySelector(".item-amount").value !== ""
     }))
     .filter((item) => item.name || item.amount || item.systemKey);
 }
@@ -970,11 +1158,26 @@ function updatePayslip() {
   $("previewMonth").textContent = formatMonth($("payrollMonth").value);
   $("previewPayDate").textContent = formatDate($("payDate").value);
   $("earningTotal").textContent = currency(earningTotal);
-  $("deductionTotal").textContent = currency(deductionTotal);
-  $("netPay").textContent = currency(earningTotal - deductionTotal);
+  const status = payslipStatus();
+  const note = status || ($("healthEmployee").textContent === "—" ? "此薪資單使用手動輸入的健保扣款" : "");
+  $("payslipStatus").textContent = note;
+  $("payslipStatus").hidden = !note;
+  $("downloadPayslipButton").disabled = Boolean(status);
+  $("deductionTotal").textContent = status ? "—" : currency(deductionTotal);
+  $("netPay").textContent = status ? "—" : currency(earningTotal - deductionTotal);
 
   renderPayslipLines("earningPreview", earnings);
   renderPayslipLines("deductionPreview", deductions);
+}
+
+function payslipStatus() {
+  if (!rulesForMonth($("salaryMonth").value)) return $("rulesStatus").textContent;
+  if ($("healthEmployee").textContent !== "—") return "";
+
+  const manual = document.querySelector('[data-system="health"][data-manual="true"] .item-amount');
+  return manual?.value && manual.validity.valid
+    ? ""
+    : `${pendingHealthText}。填入實際健保扣款後可下載薪資單。`;
 }
 
 function renderPayslipLines(containerId, items) {
@@ -1083,7 +1286,10 @@ async function importPayslipConfig(event) {
 
     $("companyName").value = payslip.companyName || "";
     $("employeeName").value = payslip.employeeName || "";
-    $("payrollMonth").value = payslip.payrollMonth || $("salaryMonth").value || todayMonthValue();
+    if (calculator.salaryMonth === undefined && payslip.payrollMonth !== undefined) {
+      $("salaryMonth").value = payslip.payrollMonth;
+    }
+    $("payrollMonth").value = $("salaryMonth").value;
     $("payDate").value = payslip.payDate || todayValue();
 
     $("earningItems").replaceChildren();
@@ -1104,7 +1310,7 @@ async function importPayslipConfig(event) {
       focus: false
     }));
     deductions.forEach((item) => createPayslipItem($("deductionItems"), item.name, item.amount, item.systemKey, {
-      manual: item.manual,
+      manual: item.manual && (!payslip.payrollMonth || payslip.payrollMonth === $("salaryMonth").value),
       focus: false
     }));
 
@@ -1125,12 +1331,16 @@ function safeFilename(value) {
 
 function handlePayslipItemsInput(event) {
   const row = event.target.closest(".custom-item.system:not(.locked)");
-  if (row) row.dataset.manual = "true";
+  if (row && event.target.classList.contains("item-amount")) row.dataset.manual = "true";
   updatePayslip();
 }
 
 function handleSalaryMonthChange() {
   $("payrollMonth").value = $("salaryMonth").value;
+  for (const key of ["labor", "health"]) {
+    const row = document.querySelector(`[data-system="${key}"]`);
+    if (row) delete row.dataset.manual;
+  }
   calculate();
 }
 
@@ -1140,11 +1350,13 @@ function handleSalaryInput() {
 }
 
 async function downloadPayslip() {
+  if (payslipStatus()) return;
   const button = $("downloadPayslipButton");
   button.disabled = true;
 
   try {
     if (document.fonts?.ready) await document.fonts.ready;
+    if (payslipStatus()) return;
 
     const earnings = readPayslipItems("earningItems");
     const deductions = readPayslipItems("deductionItems");
@@ -1219,7 +1431,7 @@ async function downloadPayslip() {
     console.error(error);
     showToast("薪資條下載失敗，請再試一次");
   } finally {
-    button.disabled = false;
+    button.disabled = Boolean(payslipStatus());
   }
 }
 
@@ -1465,6 +1677,32 @@ function showToast(message) {
 }
 
 $("salary").addEventListener("input", handleSalaryInput);
+$("calculatorForm").addEventListener("submit", event => event.preventDefault());
+for (const id of ["employeeTab","ownerTab"]) {
+  $(id).addEventListener("click", () => selectCalculatorRole(id === "ownerTab"));
+  $(id).addEventListener("keydown", event => {
+    const key = event.key;
+    if (!["ArrowLeft","ArrowRight","Home","End"].includes(key)) return;
+    event.preventDefault();
+    const showOwner = key === "End" || (key !== "Home" && id === "employeeTab");
+    selectCalculatorRole(showOwner);
+    $(showOwner ? "ownerTab" : "employeeTab").focus();
+  });
+}
+$("ownerMonth").addEventListener("change", () => {
+  if ($("salaryMonth").value !== $("ownerMonth").value) {
+    $("salaryMonth").value = $("ownerMonth").value;
+    handleSalaryMonthChange();
+  } else updateOwnerPanel();
+});
+for (const id of ["ownerDependents","ownerHealthBase","ownerLaborBase"])
+  $(id).addEventListener("change", updateOwnerPanel);
+$("ownerLaborDays").addEventListener("input", updateOwnerPanel);
+$("ownerHelpButton").addEventListener("click", () => {
+  const opened = $("ownerHelp").hidden;
+  $("ownerHelp").hidden = !opened;
+  $("ownerHelpButton").setAttribute("aria-expanded", String(opened));
+});
 $("dependents").addEventListener("change", calculate);
 $("occupationalRate").addEventListener("input", calculate);
 $("salaryMonth").addEventListener("change", handleSalaryMonthChange);
@@ -1476,7 +1714,10 @@ $("resetButton").addEventListener("click", reset);
 $("downloadButton").addEventListener("click", downloadResult);
 $("companyName").addEventListener("input", updatePayslip);
 $("employeeName").addEventListener("input", updatePayslip);
-$("payrollMonth").addEventListener("change", updatePayslip);
+$("payrollMonth").addEventListener("change", () => {
+  $("salaryMonth").value = $("payrollMonth").value;
+  handleSalaryMonthChange();
+});
 $("payDate").addEventListener("change", updatePayslip);
 $("earningItems").addEventListener("input", handlePayslipItemsInput);
 $("deductionItems").addEventListener("input", handlePayslipItemsInput);
@@ -1511,6 +1752,14 @@ function todayMonthValue() {
   return todayValue().slice(0, 7);
 }
 
-$("salaryMonth").value = todayMonthValue();
+function setDefaultSalaryMonth() {
+  const month = todayMonthValue();
+  const rules = rulesForMonth(month);
+  $("salaryMonth").value = month;
+  $("payrollMonth").value = month;
+  $("salary").value = rules ? rules.monthlyMinimum.toLocaleString("zh-TW") : "";
+}
+
+setDefaultSalaryMonth();
 initializePayslip();
 calculate();

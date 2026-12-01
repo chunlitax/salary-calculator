@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20260803-warm-theme">
+  <link rel="stylesheet" href="styles.css?v=20261201-owner-brackets">
 </head>
 <body>
   <header class="site-header">
@@ -25,7 +25,7 @@
         <small>群利稅務記帳士事務所</small>
       </span>
     </a>
-    <span class="year-pill">2026 年費率</span>
+    <span class="year-pill" id="rulesYear">年度參數</span>
   </header>
 
   <main>
@@ -37,13 +37,18 @@
       </div>
 
       <form class="calculator-form" id="calculatorForm">
+        <div class="role-tabs" role="tablist" aria-label="選擇試算身分">
+          <button id="employeeTab" type="button" role="tab" aria-controls="employeeInputs" aria-selected="true" tabindex="0">員工</button>
+          <button id="ownerTab" type="button" role="tab" aria-controls="ownerInputs" aria-selected="false" tabindex="-1">雇主</button>
+        </div>
+        <div id="employeeInputs" class="role-inputs" role="tabpanel" aria-labelledby="employeeTab">
         <label class="field salary-field">
           <span>員工月薪</span>
           <span class="money-input">
             <span>NT$</span>
             <input id="salary" type="text" value="29,500" inputmode="numeric" autocomplete="off" aria-describedby="minimumHint">
           </span>
-          <small id="minimumHint">2026 年最低工資 NT$29,500｜勞保投保級距上限 NT$45,800</small>
+          <small id="minimumHint">115 年最低工資：月薪 NT$29,500｜時薪 NT$196</small>
         </label>
 
         <div class="insurance-fields">
@@ -72,7 +77,7 @@
         <div class="period-fields">
           <label class="field">
             <span>薪資月份</span>
-            <input class="date-input" id="salaryMonth" type="month">
+            <input class="date-input" id="salaryMonth" type="month" min="2021-01" max="2027-12" aria-describedby="historyRange">
           </label>
           <label class="field">
             <span>到職日</span>
@@ -90,18 +95,54 @@
             </span>
           </label>
         </div>
+        </div>
+        <div id="ownerInputs" class="role-inputs" role="tabpanel" aria-labelledby="ownerTab" hidden>
+          <div class="owner-intro">
+            <p class="role-help">選擇負責人的健保與勞保級距，試算應繳保費。</p>
+            <button type="button" class="owner-help-button" id="ownerHelpButton" aria-expanded="false" aria-controls="ownerHelp">級距說明</button>
+          </div>
+          <div id="ownerHelp" class="owner-help" hidden>
+            <p><strong>健保：</strong>依負責人的月平均營利所得，不是公司營業額。舉證申報時，僱用被保險人未滿 5 人，原則上不得低於當年度公民營事業受僱者的平均投保金額（例如 115 年為 42,000 元）；5 人以上不得低於勞保最高級距（目前為 45,800 元）。也須比對員工最高健保投保金額，以及負責人自己的勞退提繳與其他社會保險投保金額。未自行舉證時，法規原則上按最高一級申報；本頁不替你預選。</p>
+            <p><strong>勞保：</strong>實際從事勞動並符合資格的負責人，可自願與員工在同一單位加保。未舉證時原則上按最高級距；可提出所得證明時，申報不得低於所屬員工的最高勞保投保薪資。負責人不加計就業保險。</p>
+            <p>下拉選單列的是當月分級表，並不代表每一級都符合個案的申報條件。請以實際核定金額或適用的申報規定為準。</p>
+            <p><a href="https://www.nhi.gov.tw/ch/cp-7257-3a813-2626-1.html" target="_blank" rel="noopener">健保署申報規則</a> · <a href="https://www.bli.gov.tw/0022929.html" target="_blank" rel="noopener">勞保局申報規則</a></p>
+          </div>
+          <div class="insurance-fields owner-fields">
+            <label class="field"><span>投保月份</span><input class="date-input" id="ownerMonth" type="month" min="2021-01" max="2027-12"></label>
+            <label class="field"><span>健保投保級距</span><select id="ownerHealthBase"><option value="">請選擇</option></select></label>
+            <label class="field"><span>勞保投保級距</span><select id="ownerLaborBase"><option value="">請選擇</option></select></label>
+            <label class="field"><span>健保依附眷屬</span><select id="ownerDependents"><option value="0">本人（無眷屬）</option><option value="1">本人＋1 人</option><option value="2">本人＋2 人</option><option value="3">本人＋3 人以上</option></select></label>
+            <label class="field" id="ownerDaysRow" hidden><span>勞保投保日數（1–30 天）</span><input class="date-input" id="ownerLaborDays" type="number" min="1" max="30" step="1" value="30" inputmode="numeric"></label>
+          </div>
+        </div>
       </form>
     </section>
 
-    <section class="result-shell" aria-live="polite">
+    <section class="result-shell" id="ownerResults" aria-live="polite" hidden>
+      <div class="result-card">
+        <div class="result-heading">
+          <div><p class="eyebrow">EMPLOYER</p><h2>負責人自己的投保</h2></div>
+        </div>
+        <p class="role-help" id="ownerStatus"></p>
+        <div class="owner-output">
+          <article class="summary-card employee"><span>健保自付（含眷屬）</span><strong id="ownerHealthPersonal">—</strong><small><span id="ownerHealthTier">投保級距 —</span>｜自付 100%</small></article>
+          <article class="summary-card employer"><span>勞保普通事故｜本人</span><strong id="ownerLaborPersonal">—</strong><small><span id="ownerLaborTier">投保級距 —</span>｜自願加保適用</small></article>
+          <article class="summary-card employer"><span>勞保普通事故｜投保單位</span><strong id="ownerLaborUnit">—</strong><small>負責人不加計就保</small></article>
+        </div>
+        <article class="summary-card employer owner-bill"><span id="ownerBillLabel">負責人健保＋勞保應繳（本人＋投保單位）</span><strong id="ownerBill">—</strong></article>
+        <p class="role-help">不含負責人職災、自願勞退及補充保費；試算不代表已獲核定，也不判定加保資格。<a href="https://www.nhi.gov.tw/ch/lp-2580-1.html" target="_blank" rel="noopener">負責人健保表</a> · <a href="https://www.bli.gov.tw/0022929.html" target="_blank" rel="noopener">負責人勞保申報</a></p>
+      </div>
+    </section>
+
+    <section class="result-shell" id="employeeResults" aria-live="polite">
       <div class="result-card" id="captureArea">
         <div class="result-heading">
           <div>
             <p class="eyebrow">MONTHLY SUMMARY</p>
             <h2>勞健保試算</h2>
           </div>
-          <div class="insured-badge">
-            <span>投保級距</span>
+          <div class="insured-badge" id="insuranceBadge">
+            <span id="insuranceScaleTitle">投保級距</span>
             <div class="insurance-scale" aria-label="薪水落在投保級距中的位置">
               <div class="insurance-track">
                 <i id="salaryMarker" aria-hidden="true"></i>
@@ -116,6 +157,11 @@
             </div>
           </div>
         </div>
+
+        <p id="monthlyRates" class="intro muted" aria-live="polite"></p>
+        <p id="historyRange" class="intro muted">查詢 2021/01 至 2027/12。歷史月份使用當時參數；未來月份只採已公告資料。職災保費按輸入的當月行業費率估算。</p>
+        <p class="intro muted"><a href="https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/" target="_blank" rel="noopener">最低工資來源</a> · <a href="https://www.bli.gov.tw/0102637.html" target="_blank" rel="noopener">勞保／就保來源</a> · <a href="https://www.nhi.gov.tw/ch/lp-2576-1.html" target="_blank" rel="noopener">健保來源</a></p>
+        <p id="rulesStatus" class="intro muted" role="status" hidden></p>
 
         <div class="summary-grid">
           <article class="summary-card employee">
@@ -170,7 +216,7 @@
           <div class="breakdown-row">
             <div>
               <span class="icon pension">退</span>
-              <p><strong>勞工退休金</strong><small>雇主提繳 6%</small></p>
+              <p><strong>勞工退休金</strong><small id="pensionDaysLabel">雇主提繳 6%</small></p>
             </div>
             <strong class="muted">—</strong>
             <strong id="pensionEmployer">NT$2,406</strong>
@@ -191,7 +237,7 @@
           <p>到職、離職當月未滿整月時，薪資以月薪 ÷ 30 × 在職日曆天數（含到職日與離職日，最多 30 天）估算；整月在職給付完整月薪，實際計薪方式依勞雇約定。</p>
           <p>職災保險依行業別費率由雇主負擔；可依勞保局職災保險費率表調整。</p>
           <p>本工具未納入薪資所得扣繳試算；是否扣繳及扣繳金額，請依實際情況確認相關稅務規定。</p>
-          <p>勞保到職月、離職月依薪資月份之投保日數估算；每月最多以 30 天計。</p>
+          <p>適用一般全時月薪受僱者。勞保、就保、職災及勞退依到離職日估算，每月按 30 天制計。</p>
           <p>健保依薪資月份最後一天是否仍在公司投保估算；月底未在保者，本工具以 0 元列示。</p>
           <p>實際金額仍以主管機關核定與繳款單為準。</p>
         </div>
@@ -206,7 +252,7 @@
       </div>
     </section>
 
-    <section class="leave-section">
+    <section class="leave-section" id="employeeLeave">
       <div class="section-intro compact">
         <p class="eyebrow">ANNUAL LEAVE REFERENCE</p>
         <h2>特休折現參考</h2>
@@ -284,7 +330,7 @@
               </label>
               <label class="field">
                 <span>薪資月份</span>
-                <input class="date-input" id="payrollMonth" type="month">
+                <input class="date-input" id="payrollMonth" type="month" min="2021-01" max="2027-12">
               </label>
               <label class="field">
                 <span>發薪日</span>
@@ -317,6 +363,7 @@
         </div>
 
         <div class="payslip-preview-wrap">
+          <p id="payslipStatus" class="intro muted" role="status" hidden></p>
           <div class="payslip-paper" id="payslipPaper">
             <div class="payslip-paper-head">
               <div>
@@ -380,6 +427,6 @@
     <small>本工具僅供快速估算，不構成會計、稅務或法律建議。未經授權請勿重製、改作或移除品牌標示。</small>
   </footer>
   <div class="toast" id="toast" role="status">試算圖已下載</div>
-  <script src="app.js?v=20261014-partial-salary"></script>
+  <script src="app.js?v=20261201-owner-brackets"></script>
 </body>
 </html>
