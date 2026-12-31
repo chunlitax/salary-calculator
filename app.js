@@ -101,8 +101,19 @@ const payrollRules = {
     laborBrackets: laborBrackets116,
     employmentBrackets: employmentBrackets116,
     occupationalBrackets: [...laborBrackets116, ...additionalOccupationalBrackets],
-    // 2026-12-01: the NHIA's official bracket and contribution tables only list 2026.
-    health: null,
+    // 2026-12-31 健保署正式 116 年保險費負擔金額表(三)、(五)，2027-01-01 生效。
+    // https://www.nhi.gov.tw/ch/cp-20789-fd959-2576-1.html
+    // https://www.nhi.gov.tw/ch/cp-20791-cabaa-2580-1.html
+    health: {
+      rate: 0.0517,
+      averageDependents: 0.56,
+      brackets: [
+        ...laborBrackets116, ...pensionBracketsAboveLaborCap,
+        156400, 162800, 169200, 175600, 182000, 189500, 197000, 204500,
+        212000, 219500, 228200, 236900, 245600, 254300, 263000, 273000,
+        283000, 293000, 303000, 313000
+      ]
+    },
     pensionRate: 0.06,
     pensionBrackets: [...laborBrackets116, ...pensionBracketsAboveLaborCap]
   }
@@ -180,7 +191,7 @@ function calculateContributions(rules, salary, laborDays, healthCovered, depende
 }
 
 const ownerFirstPrintedBracket = {
-  2021: 30300, 2022: 31800, 2023: 33300, 2024: 33300, 2025: 34800, 2026: 36300
+  2021: 30300, 2022: 31800, 2023: 33300, 2024: 33300, 2025: 34800, 2026: 36300, 2027: 38200
 };
 
 function ownerHealthBrackets(month, rules) {

@@ -102,10 +102,10 @@
             <button type="button" class="owner-help-button" id="ownerHelpButton" aria-expanded="false" aria-controls="ownerHelp">級距說明</button>
           </div>
           <div id="ownerHelp" class="owner-help" hidden>
-            <p><strong>健保：</strong>依負責人的月平均營利所得，不是公司營業額。舉證申報時，僱用被保險人未滿 5 人，原則上不得低於當年度公民營事業受僱者的平均投保金額（例如 115 年為 42,000 元）；5 人以上不得低於勞保最高級距（目前為 45,800 元）。也須比對員工最高健保投保金額，以及負責人自己的勞退提繳與其他社會保險投保金額。未自行舉證時，法規原則上按最高一級申報；本頁不替你預選。</p>
+            <p><strong>健保：</strong>依負責人的月平均營利所得，不是公司營業額。舉證申報時，僱用被保險人未滿 5 人，原則上不得低於當年度公民營事業受僱者的平均投保金額（115 年為 42,000 元、116 年為 43,900 元）；5 人以上及會計師、律師、建築師、醫師、牙醫師、中醫師自行執業者不得低於勞保最高級距（目前為 45,800 元）。僅未僱用有酬人員、且不屬前述列舉專業的自行執業者，符合舉證要件時最低得按健保第六級（116 年為 38,200 元）。也須比對員工最高健保投保金額，以及負責人自己的勞退提繳與其他社會保險投保金額。未自行舉證時，法規原則上按最高一級申報；本頁不替你預選。</p>
             <p><strong>勞保：</strong>實際從事勞動並符合資格的負責人，可自願與員工在同一單位加保。未舉證時原則上按最高級距；可提出所得證明時，申報不得低於所屬員工的最高勞保投保薪資。負責人不加計就業保險。</p>
             <p>下拉選單列的是當月分級表，並不代表每一級都符合個案的申報條件。請以實際核定金額或適用的申報規定為準。</p>
-            <p><a href="https://www.nhi.gov.tw/ch/cp-7257-3a813-2626-1.html" target="_blank" rel="noopener">健保署申報規則</a> · <a href="https://www.bli.gov.tw/0022929.html" target="_blank" rel="noopener">勞保局申報規則</a></p>
+            <p><a href="https://www.nhi.gov.tw/ch/cp-7257-3a813-2626-1.html" target="_blank" rel="noopener">健保署申報規則</a> · <a href="https://www.nhi.gov.tw/ch/cp-20791-cabaa-2580-1.html" target="_blank" rel="noopener">116 年雇主健保分攤表</a> · <a href="https://www.bli.gov.tw/0022929.html" target="_blank" rel="noopener">勞保局申報規則</a></p>
           </div>
           <div class="insurance-fields owner-fields">
             <label class="field"><span>投保月份</span><input class="date-input" id="ownerMonth" type="month" min="2021-01" max="2027-12"></label>
@@ -160,7 +160,7 @@
 
         <p id="monthlyRates" class="intro muted" aria-live="polite"></p>
         <p id="historyRange" class="intro muted">查詢 2021/01 至 2027/12。歷史月份使用當時參數；未來月份只採已公告資料。職災保費按輸入的當月行業費率估算。</p>
-        <p class="intro muted"><a href="https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/" target="_blank" rel="noopener">最低工資來源</a> · <a href="https://www.bli.gov.tw/0102637.html" target="_blank" rel="noopener">勞保來源</a> · <a href="https://www.bli.gov.tw/0110682.html" target="_blank" rel="noopener">116 年就保獨立級距</a> · <a href="https://www.nhi.gov.tw/ch/lp-2576-1.html" target="_blank" rel="noopener">健保來源</a></p>
+        <p class="intro muted"><a href="https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/" target="_blank" rel="noopener">最低工資來源</a> · <a href="https://www.bli.gov.tw/0102637.html" target="_blank" rel="noopener">勞保來源</a> · <a href="https://www.bli.gov.tw/0110682.html" target="_blank" rel="noopener">116 年就保獨立級距</a> · <a href="https://www.nhi.gov.tw/ch/lp-2576-1.html" target="_blank" rel="noopener">健保來源</a> · <a href="https://www.nhi.gov.tw/ch/cp-20789-fd959-2576-1.html" target="_blank" rel="noopener">116 年員工健保分攤表</a></p>
         <p id="rulesStatus" class="intro muted" role="status" hidden></p>
 
         <div class="summary-grid">
@@ -428,6 +428,6 @@
     <small>本工具僅供快速估算，不構成會計、稅務或法律建議。未經授權請勿重製、改作或移除品牌標示。</small>
   </footer>
   <div class="toast" id="toast" role="status">試算圖已下載</div>
-  <script src="app.js?v=20261231-employment-brackets"></script>
+  <script src="app.js?v=20261231-insurance-final"></script>
 </body>
 </html>
