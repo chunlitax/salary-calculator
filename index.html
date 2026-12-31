@@ -160,7 +160,7 @@
 
         <p id="monthlyRates" class="intro muted" aria-live="polite"></p>
         <p id="historyRange" class="intro muted">查詢 2021/01 至 2027/12。歷史月份使用當時參數；未來月份只採已公告資料。職災保費按輸入的當月行業費率估算。</p>
-        <p class="intro muted"><a href="https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/" target="_blank" rel="noopener">最低工資來源</a> · <a href="https://www.bli.gov.tw/0102637.html" target="_blank" rel="noopener">勞保／就保來源</a> · <a href="https://www.nhi.gov.tw/ch/lp-2576-1.html" target="_blank" rel="noopener">健保來源</a></p>
+        <p class="intro muted"><a href="https://www.mol.gov.tw/1607/28162/28166/28180/70460/76761/76833/" target="_blank" rel="noopener">最低工資來源</a> · <a href="https://www.bli.gov.tw/0102637.html" target="_blank" rel="noopener">勞保來源</a> · <a href="https://www.bli.gov.tw/0110682.html" target="_blank" rel="noopener">116 年就保獨立級距</a> · <a href="https://www.nhi.gov.tw/ch/lp-2576-1.html" target="_blank" rel="noopener">健保來源</a></p>
         <p id="rulesStatus" class="intro muted" role="status" hidden></p>
 
         <div class="summary-grid">
@@ -193,11 +193,11 @@
           <div class="breakdown-detail labor-detail" aria-label="勞工保險細項">
             <span>細項</span>
             <div>
-              <small>勞保普通事故</small>
+              <small id="ordinaryBaseLabel">勞保普通事故</small>
               <strong><span id="laborOrdinaryEmployee">NT$922</span>／<span id="laborOrdinaryEmployer">NT$3,227</span></strong>
             </div>
             <div>
-              <small>就業保險</small>
+              <small id="employmentBaseLabel">就業保險</small>
               <strong><span id="employmentEmployee">NT$80</span>／<span id="employmentEmployer">NT$281</span></strong>
             </div>
             <div>
@@ -237,7 +237,8 @@
           <p>到職、離職當月未滿整月時，薪資以月薪 ÷ 30 × 在職日曆天數（含到職日與離職日，最多 30 天）估算；整月在職給付完整月薪，實際計薪方式依勞雇約定。</p>
           <p>職災保險依行業別費率由雇主負擔；可依勞保局職災保險費率表調整。</p>
           <p>本工具未納入薪資所得扣繳試算；是否扣繳及扣繳金額，請依實際情況確認相關稅務規定。</p>
-          <p>適用一般全時月薪受僱者。勞保、就保、職災及勞退依到離職日估算，每月按 30 天制計。</p>
+          <p>適用同時參加勞保與就保的一般全時月薪受僱者。勞保、就保、職災及勞退依到離職日估算，每月按 30 天制計。</p>
+          <p>自 116 年 1 月 1 日起，就保採獨立投保薪資分級表，上限 50,600 元；勞保仍為 45,800 元。114、115 年及以前的歷史計算不受影響。</p>
           <p>健保依薪資月份最後一天是否仍在公司投保估算；月底未在保者，本工具以 0 元列示。</p>
           <p>實際金額仍以主管機關核定與繳款單為準。</p>
         </div>
@@ -427,6 +428,6 @@
     <small>本工具僅供快速估算，不構成會計、稅務或法律建議。未經授權請勿重製、改作或移除品牌標示。</small>
   </footer>
   <div class="toast" id="toast" role="status">試算圖已下載</div>
-  <script src="app.js?v=20261201-owner-brackets"></script>
+  <script src="app.js?v=20261231-employment-brackets"></script>
 </body>
 </html>

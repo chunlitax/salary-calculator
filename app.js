@@ -21,6 +21,9 @@ const commonLaborBrackets = [31800, 33300, 34800, 36300, 38200, 40100, 42000, 43
 const additionalOccupationalBrackets = [48200, 50600, 53000, 55400, 57800, 60800, 63800, 66800, 69800, 72800];
 const laborBrackets115 = [29500, 30300, ...commonLaborBrackets];
 const laborBrackets116 = [30900, ...commonLaborBrackets];
+// 2026-12-30 勞動保1字第1150102990號，2027-01-01 起：就保獨立級距。
+// https://www.bli.gov.tw/0110682.html（一般全時月薪受僱者）
+const employmentBrackets116 = [...laborBrackets116, 48200, 50600];
 
 const pensionBracketsAboveLaborCap = [
   ...additionalOccupationalBrackets,
@@ -96,6 +99,7 @@ const payrollRules = {
     ordinaryRatePermille: 120,
     employmentRatePermille: 10,
     laborBrackets: laborBrackets116,
+    employmentBrackets: employmentBrackets116,
     occupationalBrackets: [...laborBrackets116, ...additionalOccupationalBrackets],
     // 2026-12-01: the NHIA's official bracket and contribution tables only list 2026.
     health: null,
@@ -139,18 +143,19 @@ function bracketFor(salary, brackets) {
 
 function calculateContributions(rules, salary, laborDays, healthCovered, dependents, occupationalRate) {
   const laborBase = bracketFor(salary, rules.laborBrackets);
+  const employmentBase = bracketFor(salary, rules.employmentBrackets ?? rules.laborBrackets);
   const occupationalBase = bracketFor(salary, rules.occupationalBrackets);
   const healthBase = rules.health ? bracketFor(salary, rules.health.brackets) : null;
   const pensionBase = bracketFor(salary, rules.pensionBrackets);
 
   // Compute and round ordinary and employment insurance separately. Integer rate units
   // keep exact half-dollar results from rounding down due to floating-point error.
-  const laborPremium = (ratePermille, shareTenths) =>
-    Math.round(laborBase * ratePermille * shareTenths * laborDays / 300000);
-  const laborOrdinaryEmployee = laborPremium(rules.ordinaryRatePermille, 2);
-  const laborOrdinaryEmployer = laborPremium(rules.ordinaryRatePermille, 7);
-  const employmentEmployee = laborPremium(rules.employmentRatePermille, 2);
-  const employmentEmployer = laborPremium(rules.employmentRatePermille, 7);
+  const laborPremium = (base, ratePermille, shareTenths) =>
+    Math.round(base * ratePermille * shareTenths * laborDays / 300000);
+  const laborOrdinaryEmployee = laborPremium(laborBase, rules.ordinaryRatePermille, 2);
+  const laborOrdinaryEmployer = laborPremium(laborBase, rules.ordinaryRatePermille, 7);
+  const employmentEmployee = laborPremium(employmentBase, rules.employmentRatePermille, 2);
+  const employmentEmployer = laborPremium(employmentBase, rules.employmentRatePermille, 7);
   const occupationalEmployer = Math.round(occupationalBase * occupationalRate * laborDays / 30);
 
   let healthEmployee = 0;
@@ -165,7 +170,7 @@ function calculateContributions(rules, salary, laborDays, healthCovered, depende
   }
 
   return {
-    laborBase, occupationalBase, healthBase, pensionBase,
+    laborBase, employmentBase, occupationalBase, healthBase, pensionBase,
     laborOrdinaryEmployee, laborOrdinaryEmployer, employmentEmployee, employmentEmployer, occupationalEmployer,
     laborEmployee: laborOrdinaryEmployee + employmentEmployee,
     laborEmployer: laborOrdinaryEmployer + employmentEmployer + occupationalEmployer,
@@ -275,7 +280,7 @@ function calculate() {
   const contributions = rules
     ? calculateContributions(rules, salary, laborCoverage.days, healthCoverage.covered, dependents, occupationalRate)
     : {};
-  const { laborBase, healthBase, laborEmployee, laborEmployer, healthEmployee, healthEmployer, pensionEmployer } = contributions;
+  const { laborBase, employmentBase, healthBase, laborEmployee, laborEmployer, healthEmployee, healthEmployer, pensionEmployer } = contributions;
   const hasTotals = Boolean(rules) && healthEmployee !== null;
   const employeeTotal = hasTotals ? laborEmployee + healthEmployee : null;
   const employerContribution = hasTotals ? laborEmployer + healthEmployer + pensionEmployer : null;
@@ -305,6 +310,8 @@ function calculate() {
   $("employeeContributionTotal").textContent = displayMoney(employeeTotal);
   $("employerContributionTotal").textContent = displayMoney(employerContribution);
   $("laborDaysLabel").textContent = rules ? laborCoverage.label : "—";
+  $("ordinaryBaseLabel").textContent = rules ? `勞保普通事故｜${money(laborBase)}` : "勞保普通事故";
+  $("employmentBaseLabel").textContent = rules ? `就業保險｜${money(employmentBase)}` : "就業保險";
   $("dependentLabel").textContent = rules
     ? `${healthCoverage.label}${rules.health ? "" : "｜116 年健保資料待公告"}`
     : "—";
@@ -686,8 +693,8 @@ async function downloadResult() {
     const insuranceLabels = insuranceScaleLabels(bracketFor(salaryAmount, brackets), brackets);
     const insuranceMarker = insuranceMarkerLeft(salaryAmount, insuranceLabels);
     const laborDetailRows = [
-      ["勞保普通事故", $("laborOrdinaryEmployee").textContent, $("laborOrdinaryEmployer").textContent],
-      ["就業保險", $("employmentEmployee").textContent, $("employmentEmployer").textContent],
+      [$("ordinaryBaseLabel").textContent, $("laborOrdinaryEmployee").textContent, $("laborOrdinaryEmployer").textContent],
+      [$("employmentBaseLabel").textContent, $("employmentEmployee").textContent, $("employmentEmployer").textContent],
       ["職災保險", "—", $("occupationalEmployer").textContent]
     ];
     const rows = [
@@ -1013,7 +1020,7 @@ function drawInsuranceScale(context, x, y, width, labels, markerLeft) {
   context.textAlign = "right";
   context.fillStyle = THEME.muted;
   context.font = '600 16px "Noto Sans TC", sans-serif';
-  context.fillText("投保級距", x + width, y);
+  context.fillText(rulesForMonth($("salaryMonth").value)?.health ? "投保級距" : "勞保投保級距", x + width, y);
 
   const trackY = y + 30;
   const trackHeight = 10;
